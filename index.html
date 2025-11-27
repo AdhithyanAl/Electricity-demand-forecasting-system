@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Power Generation Analytics | College Project</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-bg: #343a40;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            color: #333;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .dashboard-container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            margin-top: 20px;
+            padding: 25px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .graph-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        #graphImage {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+        
+        .insight-card {
+            background-color: var(--light-bg);
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        
+        .footer {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+        
+        .loading-spinner {
+            color: var(--primary-color);
+            width: 3rem;
+            height: 3rem;
+        }
+        
+        .tab-content {
+            padding: 20px 0;
+        }
+        
+        .nav-tabs .nav-link.active {
+            font-weight: 600;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .data-info {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .model-comparison {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .comparison-table {
+            font-size: 0.85rem;
+        }
+        
+        .comparison-table th {
+            font-weight: 600;
+        }
+        
+        .best-model {
+            background-color: #e6f7e6;
+            font-weight: 600;
+        }
+        
+        .plotly-graph {
+            width: 100%;
+            height: 500px;
+        }
+        
+        .plotly-warning {
+            display: none;
+            background-color: #fff3cd;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        #staticImageContainer {
+            display: none;
+            text-align: center;
+        }
+        
+        .explanation-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .metric-badge {
+            font-size: 0.75rem;
+            padding: 3px 6px;
+            border-radius: 4px;
+            margin-left: 5px;
+        }
+        
+        .badge-success {
+            background-color: #28a745;
+        }
+        
+        .badge-warning {
+            background-color: #ffc107;
+        }
+        
+        .badge-danger {
+            background-color: #dc3545;
+        }
+        
+        .badge-primary {
+            background-color: #007bff;
+        }
+        
+        .badge-info {
+            background-color: #17a2b8;
+        }
+        
+        .graph-options {
+            margin-bottom: 15px;
+        }
+        
+        .metric-card {
+            border-left: 4px solid;
+            margin-bottom: 15px;
+        }
+        
+        .metric-card .card-body {
+            padding: 15px;
+        }
+        
+        .metric-card h6 {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .metric-card .metric-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .metric-card .metric-label {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .mse-card {
+            border-left-color: #6f42c1;
+        }
+        
+        .mae-card {
+            border-left-color: #fd7e14;
+        }
+        
+        .accuracy-card {
+            border-left-color: #20c997;
+        }
+        
+        .rating-badge {
+            font-size: 0.7rem;
+            padding: 2px 5px;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-lightning-charge-fill me-2"></i>
+                India Power Analytics
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#"><i class="bi bi-house-door me-1"></i> Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about"><i class="bi bi-info-circle me-1"></i> About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#methodology"><i class="bi bi-gear me-1"></i> Methodology</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-4">
+        <div class="dashboard-container">
+            <div class="row mb-4">
+                <div class="col-md-12">
+                    <h2><i class="bi bi-speedometer2 me-2"></i> Power Generation Dashboard</h2>
+                    <p class="text-muted">Interactive visualization of India's power generation data (2013-2023)</p>
+                </div>
+            </div>
+
+            <!-- Quick Stats Row -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-value">{{ stats.years_count }}</div>
+                        <div class="stat-label">Years of Data</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-value">{{ stats.sources_count }}</div>
+                        <div class="stat-label">Power Sources</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-value">{{ stats.states_count }}</div>
+                        <div class="stat-label">States Covered</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-value">{{ stats.total_generation }}</div>
+                        <div class="stat-label">MU Generated</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4">
+                    <!-- Filters Card -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-funnel me-2"></i>Data Filters
+                        </div>
+                        <div class="card-body">
+                            <form id="filterForm">
+                                <div class="mb-3 graph-options">
+                                    <label for="graph_type" class="form-label">Visualization Type</label>
+                                    <select class="form-select" id="graph_type" name="graph_type">
+                                        <option value="time_series">Time Series</option>
+                                        <option value="bar_chart">Bar Chart</option>
+                                        <option value="pie_chart">Source Composition</option>
+                                        <option value="box_plot">Distribution Analysis</option>
+                                        <option value="heatmap">Demand Heatmap</option>
+                                        <option value="prediction">Demand Forecast</option>
+                                    </select>
+                                </div>
+                                
+                                <ul class="nav nav-tabs mb-3" id="filterTabs" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="basic-tab" data-bs-toggle="tab" data-bs-target="#basic-filters" type="button">Basic</button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="advanced-tab" data-bs-toggle="tab" data-bs-target="#advanced-filters" type="button">Advanced</button>
+                                    </li>
+                                </ul>
+                                
+                                <div class="tab-content" id="filterTabsContent">
+                                    <div class="tab-pane fade show active" id="basic-filters" role="tabpanel">
+                                        <div class="mb-3">
+                                            <label for="source" class="form-label">Power Source</label>
+                                            <select class="form-select" id="source" name="source">
+                                                <option value="All">All Sources</option>
+                                                {% for source in sources %}
+                                                    <option value="{{ source }}">{{ source }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="tab-pane fade" id="advanced-filters" role="tabpanel">
+                                        <div class="mb-3">
+                                            <label for="region" class="form-label">Region</label>
+                                            <select class="form-select" id="region" name="region">
+                                                <option value="All">All Regions</option>
+                                                {% for region in regions %}
+                                                    <option value="{{ region }}">{{ region }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="state" class="form-label">State</label>
+                                            <select class="form-select" id="state" name="state">
+                                                <option value="All">All States</option>
+                                                {% for state in states %}
+                                                    <option value="{{ state }}">{{ state }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label for="year" class="form-label">Year</label>
+                                                <select class="form-select" id="year" name="year">
+                                                    <option value="All">All Years</option>
+                                                    {% for year in years %}
+                                                        <option value="{{ year }}">{{ year }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label for="month" class="form-label">Month</label>
+                                                <select class="form-select" id="month" name="month">
+                                                    <option value="All">All Months</option>
+                                                    {% for month in months %}
+                                                        <option value="{{ month }}">{{ month }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary w-100 mt-2">
+                                    <i class="bi bi-graph-up me-2"></i>Generate Visualization
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Insights Card -->
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <i class="bi bi-lightbulb me-2"></i>Key Insights
+                        </div>
+                        <div class="card-body">
+                            <div class="insight-card">
+                                <h6><i class="bi bi-arrow-up-circle text-success me-2"></i>Renewable Growth</h6>
+                                <p class="small">Solar generation has grown {{ stats.renewable_growth }} from 2015-2023</p>
+                            </div>
+                            <div class="insight-card">
+                                <h6><i class="bi bi-thermometer-sun text-warning me-2"></i>Seasonal Patterns</h6>
+                                <p class="small">Highest demand occurs in summer months (April-June)</p>
+                            </div>
+                            <div class="insight-card">
+                                <h6><i class="bi bi-geo-alt text-primary me-2"></i>Regional Variance</h6>
+                                <p class="small">Western region contributes {{ stats.western_region_share }} of total generation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-8">
+                    <div class="card graph-container">
+                        <div class="card-header">
+                            <i class="bi bi-bar-chart-line me-2"></i>
+                            <span id="graphTitle">Power Generation Visualization</span>
+                            <div class="form-check form-switch float-end">
+                                <input class="form-check-input" type="checkbox" id="interactiveToggle" {% if not stats.plotly_available %}disabled{% endif %}>
+                                <label class="form-check-label small" for="interactiveToggle">Interactive</label>
+                            </div>
+                        </div>
+                        <div id="plotly-warning" class="plotly-warning alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            Interactive plots require Plotly. Install with: <code>pip install plotly</code>
+                        </div>
+                        <div class="card-body">
+                            <div id="loading" class="text-center" style="display: none;">
+                                <div class="spinner-border loading-spinner" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Generating visualization...</p>
+                            </div>
+                            <div id="graphPlaceholder" class="text-center">
+                                <img src="https://via.placeholder.com/600x400?text=Select+parameters+and+click+Generate" 
+                                     class="img-fluid" 
+                                     style="max-height: 400px; opacity: 0.7;">
+                                <p class="mt-3 text-muted">Configure the filters and click "Generate Visualization"</p>
+                            </div>
+                            <div id="staticImageContainer" style="display: none;">
+                                <img id="graphImage" class="img-fluid" style="max-height: 500px;">
+                            </div>
+                            <div id="plotlyGraph" class="plotly-graph"></div>
+                            <div id="errorMessage" class="alert alert-danger mt-3" style="display: none;"></div>
+                            <div id="modelComparison" class="model-comparison" style="display: none;">
+                                <h5><i class="bi bi-clipboard-data me-2"></i>Model Performance Comparison</h5>
+                                <div class="row mt-3">
+                                    <div class="col-md-4">
+                                        <div class="card accuracy-card metric-card">
+                                            <div class="card-body">
+                                                <h6><i class="bi bi-speedometer2 me-2"></i>Accuracy</h6>
+                                                <div id="accuracyCards">
+                                                    <!-- Filled by JavaScript -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card mse-card metric-card">
+                                            <div class="card-body">
+                                                <h6><i class="bi bi-graph-down me-2"></i>MSE</h6>
+                                                <div id="mseCards">
+                                                    <!-- Filled by JavaScript -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card mae-card metric-card">
+                                            <div class="card-body">
+                                                <h6><i class="bi bi-graph-up me-2"></i>MAE</h6>
+                                                <div id="maeCards">
+                                                    <!-- Filled by JavaScript -->
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="alert alert-info">
+                                        <h6><i class="bi bi-info-circle me-2"></i>Interpretation Guide</h6>
+                                        <ul class="small mb-0">
+                                            <li><strong>Accuracy:</strong> Percentage score (higher is better)</li>
+                                            <li><strong>MSE (Mean Squared Error):</strong> Penalizes large errors (lower is better)</li>
+                                            <li><strong>MAE (Mean Absolute Error):</strong> Average error magnitude (lower is better)</li>
+                                            <li>Ratings: <span class="badge bg-success">Excellent (90-100%)</span> <span class="badge bg-primary">Good (75-89%)</span> <span class="badge bg-warning">Fair (50-74%)</span> <span class="badge bg-danger">Poor (<50%)</span></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="explanationContainer" class="explanation-container" style="display: none;"></div>
+                        </div>
+                        <div class="card-footer bg-transparent">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <small class="data-info" id="dataInfo">Select filters to view data information</small>
+                                </div>
+                                <div class="col-md-6 text-end">
+                                    <button id="downloadBtn" class="btn btn-sm btn-outline-primary" style="display: none;">
+                                        <i class="bi bi-download me-1"></i>Download Image
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- About Section -->
+        <div class="dashboard-container mt-4" id="about">
+            <h3><i class="bi bi-info-circle me-2"></i>About This Project</h3>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <h5>Project Overview</h5>
+                    <p>This interactive dashboard analyzes India's power generation data from 2013-2023 across different sources (thermal, hydro, solar, wind, etc.) and regions.</p>
+                    <p>The system provides visual analytics tools to understand generation patterns, regional distributions, and predict future demand using multiple machine learning models with performance comparison.</p>
+                </div>
+                <div class="col-md-6">
+                    <h5>Key Features</h5>
+                    <ul>
+                        <li>Interactive time-series visualizations with Plotly</li>
+                        <li>Comparative analysis by source/region</li>
+                        <li>Demand forecasting with 4 ML models</li>
+                        <li>Side-by-side model performance metrics</li>
+                        <li>Responsive design for all devices</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Methodology Section -->
+        <div class="dashboard-container mt-4" id="methodology">
+            <h3><i class="bi bi-gear me-2"></i>Methodology</h3>
+            <div class="accordion mt-3" id="methodologyAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#dataCollection">
+                            Data Collection & Cleaning
+                        </button>
+                    </h2>
+                    <div id="dataCollection" class="accordion-collapse collapse show" data-bs-parent="#methodologyAccordion">
+                        <div class="accordion-body">
+                            <p>Data was sourced from the Central Electricity Authority of India's public records. The datasets include:</p>
+                            <ul>
+                                <li>Daily generation by source (2013-2023)</li>
+                                <li>State-wise demand and supply metrics</li>
+                            </ul>
+                            <p>Data cleaning included handling missing values, standardizing units, and removing aggregate rows.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#analysis">
+                            Analysis Techniques
+                        </button>
+                    </h2>
+                    <div id="analysis" class="accordion-collapse collapse" data-bs-parent="#methodologyAccordion">
+                        <div class="accordion-body">
+                            <p>The project employs several analytical approaches:</p>
+                            <ul>
+                                <li><strong>Descriptive Analytics:</strong> Time series decomposition, regional comparisons</li>
+                                <li><strong>Predictive Modeling:</strong> 
+                                    <ul>
+                                        <li>Linear Regression</li>
+                                        <li>Random Forest (200 estimators)</li>
+                                        <li>Support Vector Regression (RBF kernel)</li>
+                                        <li>Holt-Winters Exponential Smoothing</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Model Evaluation:</strong> Accuracy, MSE and MAE metrics</li>
+                                <li><strong>Comparative Analysis:</strong> Renewable vs fossil fuel generation trends</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#techStack">
+                            Technology Stack
+                        </button>
+                    </h2>
+                    <div id="techStack" class="accordion-collapse collapse" data-bs-parent="#methodologyAccordion">
+                        <div class="accordion-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h6>Backend</h6>
+                                    <ul>
+                                        <li>Python 3.11</li>
+                                        <li>Flask</li>
+                                        <li>Pandas/Numpy</li>
+                                        <li>Scikit-learn</li>
+                                        <li>Statsmodels</li>
+                                        <li>Plotly</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6>Frontend</h6>
+                                    <ul>
+                                        <li>HTML5/CSS3</li>
+                                        <li>Bootstrap 5</li>
+                                        <li>JavaScript/jQuery</li>
+                                        <li>Plotly.js</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6>Visualization</h6>
+                                    <ul>
+                                        <li>Matplotlib/Seaborn</li>
+                                        <li>Plotly</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="footer mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>India Power Generation Analytics</h5>
+                    <p>A comprehensive analysis of India's power sector (2013-2023)</p>
+                </div>
+                <div class="col-md-3">
+                    <h5>Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white">Documentation</a></li>
+                        <li><a href="#" class="text-white">Source Code</a></li>
+                        <li><a href="#" class="text-white">Dataset</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Team</h5>
+                    <ul class="list-unstyled">
+                        <li>Data Science Project</li>
+                        <li>Computer Science Department</li>
+                        <li>University Name</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <small>© 2023 Power Analytics Project | Academic Use Only</small>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Main Application JavaScript -->
+    <script>
+        $(document).ready(function() {
+            // Initialize interactive toggle based on Plotly availability
+            if (!{{ stats.plotly_available | tojson }}) {
+                $('#plotly-warning').show();
+            }
+
+            // Update data info when filters change
+            function updateDataInfo() {
+                const source = $('#source').val();
+                const region = $('#region').val();
+                const year = $('#year').val();
+                const month = $('#month').val();
+                const state = $('#state').val();
+                const graphType = $('#graph_type option:selected').text();
+                
+                let info = `Viewing: ${graphType} | `;
+                info += source === 'All' ? 'All sources' : source;
+                info += region === 'All' ? '' : ` in ${region}`;
+                info += state === 'All' ? '' : ` (${state})`;
+                info += year === 'All' ? '' : ` for ${year}`;
+                info += month === 'All' ? '' : `-${month}`;
+                
+                $('#dataInfo').text(info);
+                $('#graphTitle').text(`${graphType} Visualization`);
+            }
+            
+            // Handle form submission
+            $('#filterForm').submit(function(e) {
+                e.preventDefault();
+                
+                // Hide all display elements
+                $('#staticImageContainer').hide();
+                $('#plotlyGraph').hide();
+                $('#errorMessage').hide();
+                $('#graphPlaceholder').hide();
+                $('#modelComparison').hide();
+                $('#explanationContainer').hide();
+                
+                // Show loading state
+                $('#loading').show();
+                $('#downloadBtn').hide();
+                
+                updateDataInfo();
+                
+                // Collect form data
+                const formData = $(this).serialize() + '&interactive=' + $('#interactiveToggle').is(':checked');
+                
+                /*
+                INTEGRATION POINT: AJAX Request to Flask backend
+                - Sends user selections to /generate_graph endpoint
+                - Receives JSON response with visualization data
+                */
+                $.ajax({
+                    url: '/generate_graph',
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        $('#loading').hide();
+                        
+                        if (response.error) {
+                            $('#errorMessage').html(response.error).show();
+                            $('#graphPlaceholder').show();
+                            return;
+                        }
+                        
+                        // Show explanation if available
+                        if (response.explanation) {
+                            $('#explanationContainer').html(response.explanation).show();
+                        }
+                        
+                        // Handle interactive vs static response
+                        if (response.interactive) {
+                            // Render Plotly graph from JSON config
+                            $('#plotlyGraph').show();
+                            const plotData = JSON.parse(response.plotly_json);
+                            Plotly.newPlot('plotlyGraph', plotData.data, plotData.layout);
+                        } else {
+                            // Display static image
+                            $('#staticImageContainer').show();
+                            $('#graphImage').attr('src', 'data:image/png;base64,' + response.image);
+                            $('#downloadBtn').show();
+                        }
+                        
+                        // Update model comparison tables if available
+                        if (response.model_metrics) {
+                            updateModelComparison(response.model_metrics);
+                            $('#modelComparison').show();
+                        }
+                    },
+                    error: function(xhr) {
+                        $('#loading').hide();
+                        const errorMsg = `
+                            <div class="alert alert-danger">
+                                <h5><i class="bi bi-exclamation-triangle-fill"></i> Network Error</h5>
+                                <p>Failed to connect to the server. Please check your internet connection and try again.</p>
+                                <p class="mb-0"><strong>If the problem persists:</strong> Contact support or try again later.</p>
+                            </div>
+                        `;
+                        $('#errorMessage').html(errorMsg).show();
+                        $('#graphPlaceholder').show();
+                    }
+                });
+            });
+
+            // Update model comparison tables with card-based layout
+            function updateModelComparison(scores) {
+                // Convert scores object to array of entries
+                const modelEntries = Object.entries(scores);
+                
+                // Find best scores for each metric
+                const bestAccuracy = Math.max(...modelEntries.map(([_, metrics]) => metrics.accuracy));
+                const bestMse = Math.min(...modelEntries.map(([_, metrics]) => metrics.mse));
+                const bestMae = Math.min(...modelEntries.map(([_, metrics]) => metrics.mae));
+                
+                // Sort models by accuracy (descending)
+                modelEntries.sort((a, b) => b[1].accuracy - a[1].accuracy);
+                
+                // Update accuracy cards
+                let accuracyHtml = '';
+                modelEntries.forEach(([model, metrics]) => {
+                    const isBest = metrics.accuracy === bestAccuracy;
+                    accuracyHtml += `
+                        <div class="d-flex justify-content-between align-items-center mb-2 ${isBest ? 'best-model p-2 rounded' : ''}">
+                            <span class="small">${model}</span>
+                            <div>
+                                <span class="metric-value">${metrics.accuracy.toFixed(1)}%</span>
+                                <span class="badge bg-${metrics.rating_color} rating-badge">${metrics.rating}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                $('#accuracyCards').html(accuracyHtml);
+                
+                // Sort models by MSE (ascending)
+                modelEntries.sort((a, b) => a[1].mse - b[1].mse);
+                
+                // Update MSE cards
+                let mseHtml = '';
+                modelEntries.forEach(([model, metrics]) => {
+                    const isBest = metrics.mse === bestMse;
+                    const mseValue = metrics.mse > 1000000 
+                        ? (metrics.mse/1000000).toFixed(2) + 'M' 
+                        : metrics.mse > 1000 
+                            ? (metrics.mse/1000).toFixed(1) + 'K' 
+                            : metrics.mse.toFixed(0);
+                    
+                    mseHtml += `
+                        <div class="d-flex justify-content-between align-items-center mb-2 ${isBest ? 'best-model p-2 rounded' : ''}">
+                            <span class="small">${model}</span>
+                            <span class="metric-value">${mseValue}</span>
+                        </div>
+                    `;
+                });
+                $('#mseCards').html(mseHtml);
+                
+                // Sort models by MAE (ascending)
+                modelEntries.sort((a, b) => a[1].mae - b[1].mae);
+                
+                // Update MAE cards
+                let maeHtml = '';
+                modelEntries.forEach(([model, metrics]) => {
+                    const isBest = metrics.mae === bestMae;
+                    maeHtml += `
+                        <div class="d-flex justify-content-between align-items-center mb-2 ${isBest ? 'best-model p-2 rounded' : ''}">
+                            <span class="small">${model}</span>
+                            <span class="metric-value">${metrics.mae.toFixed(0)}</span>
+                        </div>
+                    `;
+                });
+                $('#maeCards').html(maeHtml);
+            }
+
+            // Download image functionality
+            $('#downloadBtn').click(function() {
+                const link = document.createElement('a');
+                link.href = $('#graphImage').attr('src');
+                link.download = 'power_visualization.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+            
+            // Update form when graph type changes
+            $('#graph_type').change(function() {
+                const type = $(this).val();
+                
+                // Show/hide relevant filters
+                if (type === 'prediction' || type === 'heatmap') {
+                    $('#source').closest('.mb-3').hide();
+                } else {
+                    $('#source').closest('.mb-3').show();
+                }
+                
+                updateDataInfo();
+            });
+            
+            // Initialize
+            updateDataInfo();
+            
+            // Update filters when tab changes
+            $('a[data-bs-toggle="tab"]').on('shown.bs.tab', function() {
+                updateDataInfo();
+            });
+        });
+    </script>
+</body>
+</html>
